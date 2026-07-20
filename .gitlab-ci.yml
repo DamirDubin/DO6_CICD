@@ -13,6 +13,7 @@ build:
   script:
     - echo "===== Clone repository ====="
     - git clone "$REPO_URL"
+    - git checkout develop
 
     - echo "===== Build CAT ====="
     - cd "$PROJECT_DIR/src/cat"
