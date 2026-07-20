@@ -15,6 +15,9 @@ build:
     - git clone "$REPO_URL"
     - git checkout develop
 
+    - echo "===== Structure ====="
+    - find "$PROJECT_DIR" -maxdepth 3 -type f | head -50
+
     - echo "===== Build CAT ====="
     - cd "$PROJECT_DIR/src/cat"
     - make
