@@ -12,11 +12,7 @@ build:
 
   script:
     - echo "===== Clone repository ====="
-    - git clone "$REPO_URL"
-    - git checkout develop
-
-    - echo "===== Structure ====="
-    - find "$PROJECT_DIR" -maxdepth 3 -type f | head -50
+    - git clone -b develop "$REPO_URL"
 
     - echo "===== Build CAT ====="
     - cd "$PROJECT_DIR/src/cat"
