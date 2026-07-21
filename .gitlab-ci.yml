@@ -27,7 +27,7 @@ style:
     - echo "===== Code style passed ====="
 
 build:
-  stages: build
+  stage: build
   tags:
     - shell
 
