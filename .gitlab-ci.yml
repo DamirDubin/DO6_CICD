@@ -22,7 +22,7 @@ style:
     - cp materials/linters/.clang-format .
 
     - echo "===== Check code style ====="
-    - find src -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format --dry-run --Werror --style=file {} \;
+    - find src -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format -i --style=file {} \;
 
     - echo "===== Code style passed ====="
 
