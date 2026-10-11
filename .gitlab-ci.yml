@@ -56,7 +56,6 @@ build:
       - C3_SimpleBashUtils.ID_353513-2/artifacts
     expire_in: 30 days
 
-
 integration_test:
   stage: integration_test
   tags:
@@ -71,12 +70,12 @@ integration_test:
 
     - echo "===== Run GREP integration tests ====="
     - make -C "$PROJECT_DIR/src/grep" test
-
-    - echo "Integration tests: PASSED"
+    
+    - echo "Integration tests PASSED"
 
   artifacts:
-      when: always
-      paths:
-        - C3_SimpleBashUtils.ID_353513-2/src/cat/test_results.log
-        - C3_SimpleBashUtils.ID_353513-2/src/grep/test_results_grep.log
-      expire_in: 30 days
+    when: always
+    paths:
+      - C3_SimpleBashUtils.ID_353513-2/src/cat/test_results.log
+      - C3_SimpleBashUtils.ID_353513-2/src/grep/test_results_grep.log
+    expire_in: 30 days
