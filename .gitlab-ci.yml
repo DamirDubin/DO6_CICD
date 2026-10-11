@@ -1,6 +1,7 @@
 stages:
   - style
   - build
+  - integration_test
 
 variables:
   REPO_URL: "ssh://git@git-ssh.21-school.ru:2222/students_repo/stylejor/C3_SimpleBashUtils.ID_353513-2.git"
@@ -22,7 +23,7 @@ style:
     - cp materials/linters/.clang-format .
 
     - echo "===== Check code style ====="
-    - find src -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format -i --style=file {} \;
+    - find src -type f \( -name "*.c" -o -name "*.h" \) -exec clang-format --dry-run --Werror --style=file {} \;
 
     - echo "===== Code style passed ====="
 
@@ -54,3 +55,28 @@ build:
     paths:
       - C3_SimpleBashUtils.ID_353513-2/artifacts
     expire_in: 30 days
+
+
+integration_test:
+  stage: integration_test
+  tags:
+    - shell
+
+  script:
+    - echo "===== Clone repository ====="
+    - git clone -b develop "$REPO_URL"
+
+    - echo "===== Run CAT integration tests ====="
+    - make -C "$PROJECT_DIR/src/cat" test
+
+    - echo "===== Run GREP integration tests ====="
+    - make -C "$PROJECT_DIR/src/grep" test
+
+    - echo "Integration tests: PASSED"
+
+  artifacts:
+      when: always
+      paths:
+        - C3_SimpleBashUtils.ID_353513-2/src/cat/test_results.log
+        - C3_SimpleBashUtils.ID_353513-2/src/grep/test_results_grep.log
+      expire_in: 30 days
