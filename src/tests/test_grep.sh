@@ -8,6 +8,9 @@ SYSTEM_GREP="grep"
 LOG_FILE="src/tests/test_grep_results.log"
 TEST_DIR="$(mktemp -d)"
 
+mkdir -p "$(dirname "$LOG_FILE")"
+: > "$LOG_FILE"
+
 total_tests=0
 passed_tests=0
 failed_tests=0
@@ -17,23 +20,23 @@ E_FLAGS=("-e hello" "-e hello -e world")
 COMBINATION_FLAGS=("-iv" "-cn" "-ho")
 TEST_FILES=("text1.txt" "text2.txt" "empty.txt" "special.txt")
 
-: > "$LOG_FILE"
-
+# Create test files
 create_test_files() {
-    echo 'hello world\nHello World\nHELLO WORLD\n\nGoodbye world\n' \
+    echo -e 'hello world\nHello World\nHELLO WORLD\n\nGoodbye world\n' \
         > "$TEST_DIR/text1.txt"
 
-    echo 'grep test\nline with hello\nanother line\nlast line\n' \
+    echo -e 'grep test\nline with hello\nanother line\nlast line\n' \
         > "$TEST_DIR/text2.txt"
 
     : > "$TEST_DIR/empty.txt"
 
-    echo 'line\twith\ttabs\nline with $ sign\n^start line\n' \
+    echo -e 'line\twith\ttabs\nline with $ sign\n^start line\n' \
         > "$TEST_DIR/special.txt"
 
-    echo 'hello\n' > "$TEST_DIR/pattern.txt"
+    echo -e 'hello\n' > "$TEST_DIR/pattern.txt"
 }
 
+# Run one test
 run_test() {
     local flags="$1"
     local pattern="$2"
@@ -41,12 +44,13 @@ run_test() {
     local test_num="$4"
     local s21_status system_status
     local -a flag_args=()
+    local -a args=()
 
     if [[ -n "$flags" ]]; then
         read -r -a flag_args <<< "$flags"
     fi
 
-    local -a args=("${flag_args[@]}")
+    args=("${flag_args[@]}")
 
     if [[ "$flags" == *"-f"* ]]; then
         args+=("$TEST_DIR/$pattern" "$TEST_DIR/$file")
@@ -56,11 +60,9 @@ run_test() {
         args+=("$pattern" "$TEST_DIR/$file")
     fi
 
-    {
-        echo "Test $test_num: s21_grep $flags $pattern $file"
-    } >> "$LOG_FILE"
+    echo "Test $test_num: s21_grep $flags $pattern $file" >> "$LOG_FILE"
 
-    # grep returns 1 when there are no matches; this is not a script error.
+    # Exit code 1 means no matches; compare it with system grep.
     if "$GREP_EXEC" "${args[@]}" > "$TEST_DIR/s21_output.txt" 2>&1; then
         s21_status=0
     else
@@ -78,7 +80,7 @@ run_test() {
     if [[ "$s21_status" -eq "$system_status" ]] &&
        diff -u "$TEST_DIR/system_output.txt" "$TEST_DIR/s21_output.txt" \
            >> "$LOG_FILE"; then
-        echo "PASS: Test $test_num"
+        echo "PASS: Test $test_num" | tee -a "$LOG_FILE"
         passed_tests=$((passed_tests + 1))
     else
         echo "FAIL: Test $test_num" | tee -a "$LOG_FILE"
@@ -86,15 +88,17 @@ run_test() {
             >> "$LOG_FILE"
         failed_tests=$((failed_tests + 1))
     fi
+
+    return 0
 }
 
+# Main test suite
 run_test_suite() {
     local test_num=1
     local pattern flags file pfile
+    local -a patterns=("hello" "Hello" "world" "nonexistent")
 
-    local patterns=("hello" "Hello" "world" "nonexistent")
-
-    echo "Starting s21_grep tests"
+    echo "Starting s21_grep tests" | tee -a "$LOG_FILE"
 
     # Basic flags
     for pattern in "${patterns[@]}"; do
@@ -153,7 +157,7 @@ run_test_suite() {
     if [[ "$s21_status" -eq "$system_status" ]] &&
        diff -u "$TEST_DIR/system_output.txt" "$TEST_DIR/s21_output.txt" \
            >> "$LOG_FILE"; then
-        echo "PASS: Multiple files"
+        echo "PASS: Multiple files" | tee -a "$LOG_FILE"
         passed_tests=$((passed_tests + 1))
     else
         echo "FAIL: Multiple files" | tee -a "$LOG_FILE"
@@ -170,8 +174,10 @@ run_test_suite() {
     } | tee -a "$LOG_FILE"
 
     if [[ "$failed_tests" -ne 0 ]]; then
-        exit 1
+        return 1
     fi
+
+    return 0
 }
 
 cleanup() {
@@ -179,5 +185,6 @@ cleanup() {
 }
 
 trap cleanup EXIT
+
 create_test_files
 run_test_suite
