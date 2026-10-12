@@ -1,4 +1,3 @@
-```bash
 #!/usr/bin/env bash
 
 set -eo pipefail
@@ -10,7 +9,9 @@ LOG_FILE="src/tests/test_cat_results.log"
 TEST_DIR="$(mktemp -d)"
 
 # Initialize
+mkdir -p "$(dirname "$LOG_FILE")"
 : > "$LOG_FILE"
+
 total_tests=0
 passed_tests=0
 failed_tests=0
@@ -32,7 +33,7 @@ TEST_FILES=("ascii.txt" "text.txt" "empty.txt" "special.txt")
 create_test_files() {
     printf 'Line 1\nLine 2\n\nLine 4\n' > "$TEST_DIR/ascii.txt"
     printf 'Line\t1\nLine\002\n\nLine 4$\n' > "$TEST_DIR/special.txt"
-    touch "$TEST_DIR/empty.txt"
+    : > "$TEST_DIR/empty.txt"
     seq 1 10 | sed 's/^/Line /' > "$TEST_DIR/text.txt"
 }
 
@@ -49,39 +50,40 @@ run_test() {
 
     total_tests=$((total_tests + 1))
 
-    {
-        echo "Test $test_num: s21_cat $flags $file"
-    } >> "$LOG_FILE"
+    echo "Test $test_num: s21_cat $flags $file" >> "$LOG_FILE"
 
     if ! "$CAT_EXEC" "${flag_args[@]}" "$TEST_DIR/$file" \
         > "$TEST_DIR/s21_output.txt" 2>&1; then
         echo "FAIL: s21_cat returned an error" | tee -a "$LOG_FILE"
         failed_tests=$((failed_tests + 1))
-        return
+        return 0
     fi
 
     if ! "$SYSTEM_CAT" "${flag_args[@]}" "$TEST_DIR/$file" \
         > "$TEST_DIR/system_output.txt" 2>&1; then
         echo "FAIL: system cat returned an error" | tee -a "$LOG_FILE"
         failed_tests=$((failed_tests + 1))
-        return
+        return 0
     fi
 
     if diff -u "$TEST_DIR/system_output.txt" "$TEST_DIR/s21_output.txt" \
         >> "$LOG_FILE"; then
-        echo "PASS: Test $test_num"
+        echo "PASS: Test $test_num" | tee -a "$LOG_FILE"
         passed_tests=$((passed_tests + 1))
     else
         echo "FAIL: Test $test_num" | tee -a "$LOG_FILE"
         failed_tests=$((failed_tests + 1))
     fi
+
+    return 0
 }
 
 # Main test suite
 run_test_suite() {
     local test_num=1
+    local flags file
 
-    echo "Starting s21_cat tests"
+    echo "Starting s21_cat tests" | tee -a "$LOG_FILE"
 
     for flags in "${FLAGS[@]}"; do
         for file in "${TEST_FILES[@]}"; do
@@ -100,7 +102,7 @@ run_test_suite() {
         > "$TEST_DIR/system_output.txt" 2>&1 &&
        diff -u "$TEST_DIR/system_output.txt" "$TEST_DIR/s21_output.txt" \
         >> "$LOG_FILE"; then
-        echo "PASS: Test $test_num (stdin)"
+        echo "PASS: Test $test_num (stdin)" | tee -a "$LOG_FILE"
         passed_tests=$((passed_tests + 1))
     else
         echo "FAIL: Test $test_num (stdin)" | tee -a "$LOG_FILE"
@@ -115,8 +117,10 @@ run_test_suite() {
     } | tee -a "$LOG_FILE"
 
     if [[ "$failed_tests" -ne 0 ]]; then
-        exit 1
+        return 1
     fi
+
+    return 0
 }
 
 cleanup() {
@@ -124,6 +128,6 @@ cleanup() {
 }
 
 trap cleanup EXIT
+
 create_test_files
 run_test_suite
-```

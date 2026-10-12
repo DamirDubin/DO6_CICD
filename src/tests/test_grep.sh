@@ -1,4 +1,3 @@
-```bash
 #!/usr/bin/env bash
 
 set -eo pipefail
@@ -182,4 +181,3 @@ cleanup() {
 trap cleanup EXIT
 create_test_files
 run_test_suite
-```
