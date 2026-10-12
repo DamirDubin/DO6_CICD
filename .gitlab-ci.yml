@@ -14,7 +14,8 @@ style:
 
   script:
     - echo "===== Clone repository ====="
-    - git clone -b develop "$REPO_URL"
+    - rm -rf "$PROJECT_DIR"
+    - git clone -b develop "$REPO_URL" "$PROJECT_DIR"
 
     - echo "===== Go to project ====="
     - cd "$PROJECT_DIR"
@@ -34,7 +35,8 @@ build:
 
   script:
     - echo "===== Clone repository ====="
-    - git clone -b develop "$REPO_URL"
+    - rm -rf "$PROJECT_DIR"
+    - git clone -b develop "$REPO_URL" "$PROJECT_DIR"
 
     - echo "===== Build CAT ====="
     - cd "$PROJECT_DIR/src/cat"
@@ -63,7 +65,8 @@ integration_test:
 
   script:
     - echo "===== Clone repository ====="
-    - git clone -b develop "$REPO_URL"
+    - rm -rf "$PROJECT_DIR"
+    - git clone -b develop "$REPO_URL" "$PROJECT_DIR"
 
     - echo "===== Run CAT integration tests ====="
     - make -C "$PROJECT_DIR/src/cat" test
