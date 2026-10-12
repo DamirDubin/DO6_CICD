@@ -31,8 +31,8 @@ TEST_FILES=("ascii.txt" "text.txt" "empty.txt" "special.txt")
 
 # Create test files
 create_test_files() {
-    printf 'Line 1\nLine 2\n\nLine 4\n' > "$TEST_DIR/ascii.txt"
-    printf 'Line\t1\nLine\002\n\nLine 4$\n' > "$TEST_DIR/special.txt"
+    echo 'Line 1\nLine 2\n\nLine 4\n' > "$TEST_DIR/ascii.txt"
+    echo 'Line\t1\nLine\002\n\nLine 4$\n' > "$TEST_DIR/special.txt"
     : > "$TEST_DIR/empty.txt"
     seq 1 10 | sed 's/^/Line /' > "$TEST_DIR/text.txt"
 }

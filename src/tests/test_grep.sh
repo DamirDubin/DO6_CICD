@@ -20,18 +20,18 @@ TEST_FILES=("text1.txt" "text2.txt" "empty.txt" "special.txt")
 : > "$LOG_FILE"
 
 create_test_files() {
-    printf 'hello world\nHello World\nHELLO WORLD\n\nGoodbye world\n' \
+    echo 'hello world\nHello World\nHELLO WORLD\n\nGoodbye world\n' \
         > "$TEST_DIR/text1.txt"
 
-    printf 'grep test\nline with hello\nanother line\nlast line\n' \
+    echo 'grep test\nline with hello\nanother line\nlast line\n' \
         > "$TEST_DIR/text2.txt"
 
     : > "$TEST_DIR/empty.txt"
 
-    printf 'line\twith\ttabs\nline with $ sign\n^start line\n' \
+    echo 'line\twith\ttabs\nline with $ sign\n^start line\n' \
         > "$TEST_DIR/special.txt"
 
-    printf 'hello\n' > "$TEST_DIR/pattern.txt"
+    echo 'hello\n' > "$TEST_DIR/pattern.txt"
 }
 
 run_test() {
