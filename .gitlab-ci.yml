@@ -64,21 +64,25 @@ integration_test:
     - shell
 
   script:
-    - echo "===== Clone repository ====="
+    - echo "===== Clone source project ====="
     - rm -rf "$PROJECT_DIR"
     - git clone -b develop "$REPO_URL" "$PROJECT_DIR"
 
-    - echo "===== Run CAT integration tests ====="
-    - make -C "$PROJECT_DIR/src/cat" test
+    - echo "===== Build CAT and GREP ====="
+    - make -C "$PROJECT_DIR/src/cat"
+    - make -C "$PROJECT_DIR/src/grep"
 
-    - echo "===== Run GREP integration tests ====="
-    - make -C "$PROJECT_DIR/src/grep" test
-    
-    - echo "Integration tests PASSED"
+    - echo "===== Run my CAT tests ====="
+    - bash src/tests/test_cat.sh "$PROJECT_DIR/src/cat/s21_cat"
+
+    - echo "===== Run my GREP tests ====="
+    - bash src/tests/test_grep.sh "$PROJECT_DIR/src/grep/s21_grep"
+
+    - echo "===== All integration tests passed ====="
 
   artifacts:
     when: always
     paths:
-      - C3_SimpleBashUtils.ID_353513-2/src/cat/test_results.log
-      - C3_SimpleBashUtils.ID_353513-2/src/grep/test_results_grep.log
+      - src/tests/test_cat_results.log
+      - src/tests/test_grep_results.log
     expire_in: 30 days
