@@ -2,6 +2,7 @@ stages:
   - style
   - build
   - integration_test
+  - deploy
 
 variables:
   REPO_URL: "ssh://git@git-ssh.21-school.ru:2222/students_repo/stylejor/C3_SimpleBashUtils.ID_353513-2.git"
@@ -86,3 +87,21 @@ integration_test:
       - src/tests/test_cat_results.log
       - src/tests/test_grep_results.log
     expire_in: 30 days
+
+deploy:
+  stage: deploy
+  tags:
+    - shell
+
+  needs:
+    - job: build
+      artifacts: true
+    - job: integration_test
+      artifacts: false
+
+  when: manual # ручной запуск
+  allow_failure: false #Pipeline будет ждать ручного деплоя
+
+  script:
+    - echo "===== Deploy to Production ====="
+    - bash src/deploy.sh
